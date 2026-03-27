@@ -1,13 +1,15 @@
 # stage-1
-FROM amazoncorretto:11-alpine-jdk as builder
+FROM amazoncorretto:11-alpine-jdk AS builder
 WORKDIR /app/source
 COPY . .
-RUN ./mvnw package
-# ENTRYPOINT ["java", "-jar", "./target/datastore-0.0.4.jar"]
+RUN ./mvnw clean package -Dspring.profiles.active=build -DskipTests
 
-#stage-2
+# stage-2
 FROM amazoncorretto:11-alpine-jdk
+RUN apk add --no-cache curl
+RUN mkdir -p /var/log/app
 COPY --from=builder /app/source/target/*.jar /app/app.jar
-VOLUME /app
-EXPOSE 8081
-ENTRYPOINT ["java", "-jar", "/app/app.jar"]
+EXPOSE 8082
+HEALTHCHECK --interval=20s --timeout=3s \
+  CMD curl -f http://localhost:8082/actuator/health || exit 1
+CMD ["java", "-jar", "/app/app.jar"]

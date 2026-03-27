@@ -1,9 +1,0 @@
-FROM ubuntu
-MAINTAINER shiva
-RUN apt-get update -y
-RUN apt-get install -y openjdk-11-jdk
-WORKDIR /app/source
-COPY . .
-RUN ./mvnw package
-RUN mv ./target/*.jar app.jar
-ENTRYPOINT ["java", "-jar", "app.jar"]
