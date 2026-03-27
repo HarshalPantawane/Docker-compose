@@ -1,0 +1,56 @@
+version: "3.8"
+services:
+   frontend:
+       build:
+          context: ./DataStoreFront 
+          dockerfile: Dockerfile-frontend
+       container_name: frontend-app 
+       ports:
+         - "3000:8080"
+       environment:
+         - API_URL=http://backend:8082
+       networks:
+         - app-network
+       depends_on: 
+         - backend  
+
+   backend:
+       build:
+          context: ./DataStore 
+          dockerfile: Dockerfile
+       container_name: backend-app
+       ports:
+          - "8080:8082"
+       environment:
+          - MYSQL_HOST=jdbc:mysql://mysql:3306/datastore?createDatabaseIfNotExist=true
+          - MYSQL_USERNAME=admin
+          - MYSQL_PASSWORD=admin123
+       networks:
+          - app-network
+       depends_on:
+          - mysql
+   mysql:
+        image: mysql:8.0
+        container_name: mysql-db
+        restart: always
+        environment:
+           MYSQL_ROOT_PASSWORD: admin123
+           MYSQL_DATABASE: datastore
+           MYSQL_USER: admin
+           MYSQL_PASSWORD: admin123
+        healthcheck:
+          test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+          interval: 10s
+          timeout: 5s
+          retries: 5
+        ports:
+         - "3306:3306"
+        volumes:
+         - mysql-data:/var/lib/mysql
+        networks:
+         - app-network
+networks:
+  app-network:
+    driver: bridge
+volumes:
+  mysql-data:
